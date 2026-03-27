@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090D;
+    --card: #0C1018;
+    --border: #1A2230;
+    --border2: #243040;
+    --gold: #F0B90B;
+    --gold2: #8A6A00;
+    --green: #00E676;
+    --red: #FF3D57;
+    --blue: #4FC3F7;
+    --purple: #CE93D8;
+    --text: #D8E8F0;
+    --dim: #5A7080;
+    --muted: #2A3A45;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Rajdhani', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--mono); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(7,9,13,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-title { color: var(--gold); font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: 3px; }
+  .header-sub { color: var(--dim); font-size: 10px; letter-spacing: 2px; margin-top: 1px; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .progress-bar { width: 100px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width 0.3s, background 0.3s; }
+  .progress-pct { font-size: 13px; font-weight: 700; color: var(--gold); min-width: 36px; text-align: right; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; }
+  .tab-btn {
+    padding: 5px 14px; border-radius: 5px; border: 1px solid var(--border);
+    background: transparent; color: var(--dim); font-family: var(--mono); font-size: 11px;
+    cursor: pointer; letter-spacing: 1px; transition: all 0.15s;
+  }
+  .tab-btn.active { background: var(--gold); border-color: var(--gold); color: #000; font-weight: 700; }
+
+  /* MAIN */
+  .main { max-width: 700px; margin: 0 auto; padding: 16px 14px 60px; }
+
+  /* META CARD */
+  .meta-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .card-title { color: var(--gold); font-size: 11px; letter-spacing: 2px; font-weight: 700; margin-bottom: 12px; font-family: var(--display); }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-label { color: var(--dim); font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
+  .field-input {
+    background: var(--bg); border: 1px solid var(--border2); border-radius: 6px;
+    color: var(--text); padding: 7px 10px; font-size: 12px; width: 100%;
+    font-family: var(--mono); outline: none; transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--gold); }
+  .session-btns { display: flex; gap: 4px; }
+  .session-btn {
+    flex: 1; padding: 6px 2px; border-radius: 5px; border: 1px solid var(--border2);
+    background: transparent; color: var(--dim); font-family: var(--mono); font-size: 10px;
+    cursor: pointer; font-weight: 700; transition: all 0.15s; letter-spacing: 1px;
+  }
+  .session-btn.active { background: var(--blue); border-color: var(--blue); color: #000; }
+
+  /* SECTION */
+  .section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden; transition: border-color 0.2s;
+  }
+  .section.complete { border-color: rgba(0,230,118,0.3); }
+  .section.has-warn { border-color: rgba(255,61,87,0.4); }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .section-head-left { display: flex; align-items: center; gap: 8px; }
+  .section-icon { font-size: 15px; }
+  .section-name { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+  .section-head-right { display: flex; align-items: center; gap: 8px; }
+  .mini-bar { width: 55px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+  .mini-count { font-size: 10px; color: var(--dim); min-width: 28px; text-align: right; }
+  .section-body { padding: 8px 6px; }
+
+  /* CHECK ITEM */
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    border: 1px solid transparent; margin-bottom: 3px;
+    transition: all 0.12s;
+  }
+  .check-item:hover { background: rgba(255,255,255,0.03); }
+  .check-item.checked { background: rgba(0,230,118,0.05); border-color: rgba(0,230,118,0.15); }
+  .check-item.warn-item { background: rgba(255,61,87,0.05); border-color: rgba(255,61,87,0.15); }
+  .checkbox {
+    width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0;
+    border: 2px solid var(--border2); background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s; font-size: 11px; font-weight: 900; color: #000;
+  }
+  .check-item.checked .checkbox { background: var(--green); border-color: var(--green); }
+  .check-label { font-size: 12.5px; color: var(--dim); transition: color 0.12s; line-height: 1.4; }
+  .check-item.checked .check-label { color: var(--text); }
+  .check-item.warn-item .check-label { color: var(--red); }
+
+  /* ALERT BOXES */
+  .alert {
+    margin: 4px 10px 6px; padding: 7px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .alert.warn { background: rgba(255,61,87,0.1); border: 1px solid var(--red); color: var(--red); }
+  .alert.info { background: rgba(79,195,247,0.08); border: 1px solid rgba(79,195,247,0.3); color: var(--blue); font-weight: 400; font-style: italic; }
+
+  /* RESULT */
+  .result-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+  .result-btn {
+    flex: 1; padding: 11px 4px; border-radius: 8px; border: 1px solid var(--border2);
+    background: transparent; font-family: var(--mono); font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; letter-spacing: 0.5px;
+  }
+  .result-btn.tp { color: var(--green); }
+  .result-btn.tp.active { background: var(--green); border-color: var(--green); color: #000; }
+  .result-btn.sl { color: var(--red); }
+  .result-btn.sl.active { background: var(--red); border-color: var(--red); color: #000; }
+  .result-btn.be { color: var(--blue); }
+  .result-btn.be.active { background: var(--blue); border-color: var(--blue); color: #000; }
+
+  /* BUTTONS */
+  .btn-primary {
+    width: 100%; padding: 13px; border: none; border-radius: 8px;
+    background: var(--gold); color: #000; font-family: var(--display);
+    font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 2px;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: #FFD840; }
+  .btn-primary:disabled { background: var(--muted); color: var(--dim); cursor: not-allowed; }
+  .btn-primary.saved { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid var(--green); }
+  .btn-secondary {
+    width: 100%; padding: 10px; border: 1px solid var(--border2); border-radius: 8px;
+    background: transparent; color: var(--dim); font-family: var(--mono); font-size: 12px;
+    cursor: pointer; transition: all 0.15s; margin-top: 8px; letter-spacing: 1px;
+  }
+  .btn-secondary:hover { border-color: var(--red); color: var(--red); }
+  .btn-instant {
+    width: 100%; padding: 11px; border: 1px solid var(--blue); border-radius: 8px;
+    background: transparent; color: var(--blue); font-family: var(--mono); font-size: 12px;
+    font-weight: 700; cursor: pointer; letter-spacing: 1px; transition: all 0.15s; margin: 10px 0;
+  }
+  .btn-instant:hover { background: rgba(79,195,247,0.08); }
+  .btn-instant:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* AI PANEL */
+  .ai-panel {
+    background: rgba(79,195,247,0.04); border: 1px solid rgba(79,195,247,0.2);
+    border-radius: 10px; padding: 16px; margin-top: 10px;
+  }
+  .ai-title { color: var(--blue); font-size: 10px; letter-spacing: 2px; font-weight: 700; margin-bottom: 10px; font-family: var(--display); }
+  .ai-text { color: var(--text); font-size: 12.5px; line-height: 1.8; white-space: pre-wrap; }
+  .ai-loading { color: var(--dim); font-size: 12px; }
+  .ai-dot { display: inline-block; animation: blink 1s infinite; }
+  .ai-dot:nth-child(2) { animation-delay: 0.2s; }
+  .ai-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+
+  /* HISTORY */
+  .history-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 8px; overflow: hidden; transition: border-color 0.15s;
+  }
+  .history-item.tp { border-color: rgba(0,230,118,0.2); }
+  .history-item.sl { border-color: rgba(255,61,87,0.2); }
+  .history-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; cursor: pointer;
+  }
+  .history-head:hover { background: rgba(255,255,255,0.02); }
+  .history-meta { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .history-sub { font-size: 10px; color: var(--dim); }
+  .history-body { padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .history-analysis { padding-top: 12px; font-size: 12px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .stat-box { background: var(--bg); border-radius: 8px; padding: 12px 6px; text-align: center; border: 1px solid var(--border); }
+  .stat-val { font-family: var(--display); font-size: 22px; font-weight: 700; }
+  .stat-label { font-size: 9px; color: var(--dim); letter-spacing: 1px; margin-top: 2px; }
+
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 20px; }
+
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  .save-note {
+    background: rgba(0,230,118,0.06); border: 1px solid rgba(0,230,118,0.2);
+    border-radius: 6px; padding: 8px 12px; color: var(--green); font-size: 11px;
+    text-align: center; margin-bottom: 8px;
+  }
+
+  .toggle-warn { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .toggle-warn input { accent-color: var(--gold); cursor: pointer; }
+  .toggle-warn label { color: var(--dim); font-size: 11px; cursor: pointer; }
+
+  textarea.field-input { resize: vertical; min-height: 52px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">TRADING CHECKLIST</div>
+    <div class="header-sub">ICT / SMC — CHROME'DA KALICI</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('checklist')">TRADE</button>
+      <button class="tab-btn" onclick="switchTab('history')" id="historyTab">GEÇMİŞ</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- CHECKLIST TAB -->
+  <div id="tab-checklist">
+
+    <!-- Meta -->
+    <div class="meta-card">
+      <div class="card-title">📋 TRADE BİLGİLERİ</div>
+      <div class="meta-grid">
+        <div>
+          <div class="field-label">TARİH</div>
+          <input class="field-input" id="f_date" placeholder="26.03.2025" oninput="saveMeta()">
+        </div>
+        <div>
+          <div class="field-label">SAAT</div>
+          <input class="field-input" id="f_time" placeholder="10:30" oninput="saveMeta()">
+        </div>
+        <div>
+          <div class="field-label">PARİTE</div>
+          <input class="field-input" id="f_pair" placeholder="XAUUSD, EURUSD..." oninput="saveMeta()">
+        </div>
+        <div>
+          <div class="field-label">SESSION</div>
+          <div class="session-btns">
+            <button class="session-btn" id="s_London" onclick="setSession('London')">LON</button>
+            <button class="session-btn" id="s_NewYork" onclick="setSession('NewYork')">NY</button>
+            <button class="session-btn" id="s_Overlap" onclick="setSession('Overlap')">OVR</button>
+            <button class="session-btn" id="s_Asian" onclick="setSession('Asian')">ASN</button>
+          </div>
+        </div>
+      </div>
+      <div class="toggle-warn">
+        <input type="checkbox" id="showWarnings" checked onchange="renderSections()">
+        <label for="showWarnings">Anlık uyarıları göster</label>
+      </div>
+    </div>
+
+    <!-- Sections rendered by JS -->
+    <div id="sectionsContainer"></div>
+
+    <!-- Instant AI -->
+    <button class="btn-instant" id="btnInstant" onclick="doInstantAI()" disabled>
+      🔍 ANI ANALİZ — EKSİKLERİM NELERİ?
+    </button>
+    <div id="aiInstantPanel" style="display:none"></div>
+
+    <div class="divider"></div>
+
+    <!-- Result -->
+    <div class="meta-card">
+      <div class="card-title">🎯 TRADE SONUCU</div>
+      <div class="result-btns">
+        <button class="result-btn tp" id="r_tp" onclick="setResult('tp')">✅ TAKE PROFIT</button>
+        <button class="result-btn sl" id="r_sl" onclick="setResult('sl')">❌ STOP LOSS</button>
+        <button class="result-btn be" id="r_be" onclick="setResult('be')">➡️ BREAK EVEN</button>
+      </div>
+      <div class="meta-grid" style="margin-bottom:10px;">
+        <div>
+          <div class="field-label">KAZANÇ / KAYIP (PUAN)</div>
+          <input class="field-input" id="f_points" placeholder="+50 / -30" oninput="saveMeta()">
+        </div>
+        <div>
+          <div class="field-label">KISA NOT</div>
+          <input class="field-input" id="f_note" placeholder="Sweep beklemedim..." oninput="saveMeta()">
+        </div>
+      </div>
+      <div id="savedNote" style="display:none" class="save-note">✅ Trade kaydedildi ve analiz edildi!</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" id="btnFinalize" onclick="finalizeTrade()" disabled style="flex:3">
+          🎯 TRADE'İ TAMAMLA & ANALİZ ET
+        </button>
+        <button class="btn-secondary" onclick="resetTrade()" style="flex:1;margin-top:0;">🔄 SIFIRLA</button>
+      </div>
+    </div>
+
+    <div id="aiFinalPanel" style="display:none"></div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" style="display:none">
+    <div id="historyContainer"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const SECTIONS = [
+  { id:'htf', title:'1 — HTF TREND (4H)', color:'#4FC3F7', icon:'📊', items:[
+    {id:'htf_hh', label:'Higher High / Higher Low → Yükseliş trendi'},
+    {id:'htf_ll', label:'Lower High / Lower Low → Düşüş trendi'},
+    {id:'htf_range', label:'Range (Yatay) — Trade alma, bekle'},
+    {id:'htf_confirm', label:'4H trendi kesin olarak belirlendi'},
+  ], warning:'htf_range', warningMsg:'⚠ Range\'de entry riskli — çok dikkatli ol!'},
+
+  { id:'ltf', title:'2 — LTF TREND (15M)', color:'#4FC3F7', icon:'🔍', items:[
+    {id:'ltf_align', label:'15M trendi 4H ile aynı yönde'},
+    {id:'ltf_mss', label:'MSS (Market Structure Shift) oluştu'},
+    {id:'ltf_hh', label:'HH/HL veya LH/LL 15M\'de net görülüyor'},
+  ], critical:'ltf_align', criticalMsg:'🚫 4H ile çelişen 15M — GİRME!'},
+
+  { id:'story', title:'3 — FİYAT HİKAYESİ', color:'#F0B90B', icon:'📖', items:[
+    {id:'story_from', label:'Fiyat nereden geldi? (BOS / OB / Sweep)'},
+    {id:'story_now', label:'Şu an nerede? (Premium / Discount / Denge)'},
+    {id:'story_to', label:'Nereye gitmesi mantıklı? (DOL belirlendi)'},
+    {id:'story_15m', label:'15M aynı hikayeyi doğruluyor'},
+  ]},
+
+  { id:'pd', title:'4 — PREMIUM / DISCOUNT', color:'#F0B90B', icon:'⚖️', items:[
+    {id:'pd_4h', label:'4H Premium / Discount bölge belirlendi'},
+    {id:'pd_15m', label:'15M Premium / Discount belirlendi'},
+    {id:'pd_entry', label:'Entry Discount\'tan LONG / Premium\'dan SHORT'},
+  ]},
+
+  { id:'sweep', title:'5 — SWEEP', color:'#F0B90B', icon:'🌊', items:[
+    {id:'sweep_4h', label:'4H — EQH / EQL sweep var'},
+    {id:'sweep_15m', label:'15M — BSL / SSL sweep var'},
+    {id:'sweep_rev', label:'Sweep sonrası ters yön hareketi başladı'},
+  ], note:'Sweep olmadan entry zayıftır!'},
+
+  { id:'dol', title:'6 — DOL HEDEF', color:'#CE93D8', icon:'🎯', items:[
+    {id:'dol_4h', label:'4H DOL (Take Profit hedefi) belirlendi'},
+    {id:'dol_15m', label:'15M ara DOL belirlendi'},
+    {id:'dol_rr', label:'Hedef minimum 1:2 RR karşılıyor'},
+  ], critical:'dol_rr', criticalMsg:'🚫 RR 1:2 altında — BU TRADE\'İ ALMA!'},
+
+  { id:'entry', title:'7 — ENTRY MODELİ', color:'#00E676', icon:'⚡', items:[
+    {id:'entry_mss', label:'MSS oluştu (1M / 15M)'},
+    {id:'entry_fvg', label:'FVG belirlendi ve işaretlendi'},
+    {id:'entry_ret', label:'Fiyat FVG\'ye geri döndü'},
+    {id:'entry_ob', label:'OB var (ek doğrulama — opsiyonel)'},
+  ]},
+
+  { id:'risk', title:'8 — RİSK YÖNETİMİ', color:'#FF3D57', icon:'🛡️', items:[
+    {id:'risk_sl', label:'SL: MSS altı / üstüne konuldu'},
+    {id:'risk_rr', label:'RR hesaplandı ve not edildi'},
+    {id:'risk_size', label:'Pozisyon büyüklüğü: max %1-2 risk'},
+  ]},
+
+  { id:'news', title:'9 — HABER & SESSION', color:'#F0B90B', icon:'📰', items:[
+    {id:'news_check', label:'Ekonomik takvim kontrol edildi'},
+    {id:'news_clear', label:'Önemli haber YOK veya haber bitti'},
+    {id:'news_session', label:'Aktif session\'da trade (London / NY)'},
+  ], critical:'news_clear', criticalMsg:'⚠ Haber öncesi/sırası — BEKLE veya çık!'},
+
+  { id:'ss', title:'10 — EKRAN GÖRÜNTÜSÜ', color:'#5A7080', icon:'📸', items:[
+    {id:'ss_4h', label:'4H chart screenshot alındı'},
+    {id:'ss_15m', label:'15M chart screenshot alındı'},
+    {id:'ss_1m', label:'1M entry screenshot alındı'},
+    {id:'ss_result', label:'Sonuç screenshot alındı'},
+  ]},
+];
+
+const ALL_ITEMS = SECTIONS.flatMap(s => s.items);
+const TOTAL = ALL_ITEMS.length;
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state = {
+  checks: {},
+  meta: { date:'', time:'', pair:'', session:'' },
+  result: '',
+  points: '',
+  note: '',
+  saved: false,
+  aiInstant: '',
+  aiFinal: '',
+};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('tc_state');
+    if (s) state = JSON.parse(s);
+  } catch {}
+}
+
+function saveState() {
+  try { localStorage.setItem('tc_state', JSON.stringify(state)); } catch {}
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('tc_history') || '[]'); } catch { return []; }
+}
+
+function saveHistory(h) {
+  try { localStorage.setItem('tc_history', JSON.stringify(h)); } catch {}
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function checkedCount() { return Object.values(state.checks).filter(Boolean).length; }
+
+function renderProgress() {
+  const pct = Math.round((checkedCount() / TOTAL) * 100);
+  const fill = document.getElementById('progressFill');
+  const pctEl = document.getElementById('progressPct');
+  fill.style.width = pct + '%';
+  fill.style.background = pct === 100 ? '#00E676' : '#F0B90B';
+  pctEl.style.color = pct === 100 ? '#00E676' : '#F0B90B';
+  pctEl.textContent = pct + '%';
+}
+
+function renderMeta() {
+  document.getElementById('f_date').value = state.meta.date;
+  document.getElementById('f_time').value = state.meta.time;
+  document.getElementById('f_pair').value = state.meta.pair;
+  document.querySelectorAll('.session-btn').forEach(b => b.classList.remove('active'));
+  if (state.meta.session) {
+    const btn = document.getElementById('s_' + state.meta.session);
+    if (btn) btn.classList.add('active');
+  }
+}
+
+function renderSections() {
+  const warn = document.getElementById('showWarnings').checked;
+  const container = document.getElementById('sectionsContainer');
+  container.innerHTML = '';
+
+  SECTIONS.forEach(sec => {
+    const secChecked = sec.items.filter(i => state.checks[i.id]).length;
+    const pct = Math.round((secChecked / sec.items.length) * 100);
+    const complete = pct === 100;
+    const warnActive = warn && sec.warning && state.checks[sec.warning];
+    const critActive = warn && sec.critical && !state.checks[sec.critical] && secChecked > 0;
+
+    const div = document.createElement('div');
+    div.className = 'section' + (complete ? ' complete' : '') + ((warnActive || critActive) ? ' has-warn' : '');
+
+    let itemsHtml = sec.items.map((item, idx) => {
+      const checked = !!state.checks[item.id];
+      const isWarn = warn && sec.critical === item.id && !checked && secChecked > 0;
+      return `<div class="check-item${checked?' checked':''}${isWarn?' warn-item':''}" onclick="toggleItem('${item.id}')">
+        <div class="checkbox">${checked ? '✓' : ''}</div>
+        <div class="check-label">${item.label}</div>
+      </div>`;
+    }).join('');
+
+    let alertHtml = '';
+    if (warnActive) alertHtml += `<div class="alert warn">${sec.warningMsg}</div>`;
+    if (critActive) alertHtml += `<div class="alert warn">${sec.criticalMsg}</div>`;
+    if (sec.note) alertHtml += `<div class="alert info">ℹ ${sec.note}</div>`;
+
+    div.innerHTML = `
+      <div class="section-head" onclick="toggleSection('${sec.id}')">
+        <div class="section-head-left">
+          <span class="section-icon">${sec.icon}</span>
+          <span class="section-name" style="color:${complete ? '#00E676' : sec.color}">${sec.title}</span>
+        </div>
+        <div class="section-head-right">
+          <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${complete ? '#00E676' : sec.color}"></div></div>
+          <span class="mini-count" style="color:${complete ? '#00E676' : ''}">${secChecked}/${sec.items.length}</span>
+        </div>
+      </div>
+      <div class="section-body" id="sb_${sec.id}">
+        ${itemsHtml}
+        ${alertHtml}
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function renderResult() {
+  ['tp','sl','be'].forEach(r => {
+    const btn = document.getElementById('r_' + r);
+    btn.classList.toggle('active', state.result === r);
+  });
+  document.getElementById('f_points').value = state.points;
+  document.getElementById('f_note').value = state.note;
+  document.getElementById('btnFinalize').disabled = !state.result || state.saved;
+  if (state.saved) {
+    document.getElementById('btnFinalize').classList.add('saved');
+    document.getElementById('btnFinalize').textContent = '✅ KAYDEDİLDİ';
+    document.getElementById('savedNote').style.display = 'block';
+  }
+}
+
+function renderAIPanels() {
+  const ip = document.getElementById('aiInstantPanel');
+  if (state.aiInstant) {
+    ip.style.display = 'block';
+    ip.innerHTML = `<div class="ai-panel"><div class="ai-title">🤖 ANLIK KOÇ ANALİZİ</div><div class="ai-text">${state.aiInstant}</div></div>`;
+  }
+  const fp = document.getElementById('aiFinalPanel');
+  if (state.aiFinal) {
+    fp.style.display = 'block';
+    fp.innerHTML = `<div class="ai-panel"><div class="ai-title">🤖 TRADE SONU KOÇ ANALİZİ</div><div class="ai-text">${state.aiFinal}</div></div>`;
+  }
+}
+
+function renderAll() {
+  renderProgress();
+  renderMeta();
+  renderSections();
+  renderResult();
+  renderAIPanels();
+  document.getElementById('btnInstant').disabled = checkedCount() === 0;
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────────────────
+function toggleItem(id) {
+  state.checks[id] = !state.checks[id];
+  saveState();
+  renderAll();
+}
+
+function toggleSection(id) {
+  const body = document.getElementById('sb_' + id);
+  body.style.display = body.style.display === 'none' ? '' : '';
+}
+
+function setSession(s) {
+  state.meta.session = s;
+  saveState();
+  renderMeta();
+}
+
+function saveMeta() {
+  state.meta.date = document.getElementById('f_date').value;
+  state.meta.time = document.getElementById('f_time').value;
+  state.meta.pair = document.getElementById('f_pair').value;
+  state.points = document.getElementById('f_points').value;
+  state.note = document.getElementById('f_note').value;
+  saveState();
+}
+
+function setResult(r) {
+  state.result = r;
+  saveState();
+  renderResult();
+}
+
+function switchTab(t) {
+  document.getElementById('tab-checklist').style.display = t === 'checklist' ? '' : 'none';
+  document.getElementById('tab-history').style.display = t === 'history' ? '' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0) === (t === 'checklist')));
+  if (t === 'history') renderHistory();
+}
+
+function resetTrade() {
+  if (!confirm('Mevcut trade sıfırlanacak. Emin misin?')) return;
+  state = { checks:{}, meta:{ date: new Date().toLocaleDateString('tr-TR'), time: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}), pair:'', session:'' }, result:'', points:'', note:'', saved:false, aiInstant:'', aiFinal:'' };
+  document.getElementById('btnFinalize').classList.remove('saved');
+  document.getElementById('btnFinalize').textContent = '🎯 TRADE\'İ TAMAMLA & ANALİZ ET';
+  document.getElementById('savedNote').style.display = 'none';
+  document.getElementById('aiInstantPanel').style.display = 'none';
+  document.getElementById('aiFinalPanel').style.display = 'none';
+  saveState();
+  renderAll();
+}
+
+// ── AI ────────────────────────────────────────────────────────────────────────
+async function callAI(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:400, messages:[{role:'user',content:prompt}] })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || 'Analiz alınamadı.';
+}
+
+async function doInstantAI() {
+  const btn = document.getElementById('btnInstant');
+  btn.disabled = true; btn.textContent = 'ANALİZ EDİLİYOR...';
+  const panel = document.getElementById('aiInstantPanel');
+  panel.style.display = 'block';
+  panel.innerHTML = `<div class="ai-panel"><div class="ai-title">🤖 ANLIK KOÇ ANALİZİ</div><div class="ai-loading">Düşünüyor<span class="ai-dot">.</span><span class="ai-dot">.</span><span class="ai-dot">.</span></div></div>`;
+
+  const checked = ALL_ITEMS.filter(i => state.checks[i.id]).map(i => i.label);
+  const unchecked = ALL_ITEMS.filter(i => !state.checks[i.id]).map(i => i.label);
+  const prompt = `Sen bir ICT/SMC trading koçusun. Trader şu ana kadar şunları işaretledi:
+✅ YAPILDI: ${checked.join(', ') || 'Henüz yok'}
+❌ EKSİK: ${unchecked.join(', ') || 'Yok'}
+
+Kısa ve net: Şu an en kritik eksik nedir? 1-3 cümle Türkçe yaz. Koç gibi konuş.`;
+
+  const txt = await callAI(prompt);
+  state.aiInstant = txt;
+  saveState();
+  panel.innerHTML = `<div class="ai-panel"><div class="ai-title">🤖 ANLIK KOÇ ANALİZİ</div><div class="ai-text">${txt}</div></div>`;
+  btn.disabled = false; btn.textContent = '🔍 ANI ANALİZ — EKSİKLERİM NELERİ?';
+}
+
+async function finalizeTrade() {
+  const btn = document.getElementById('btnFinalize');
+  btn.disabled = true; btn.textContent = 'ANALİZ EDİLİYOR...';
+  const panel = document.getElementById('aiFinalPanel');
+  panel.style.display = 'block';
+  panel.innerHTML = `<div class="ai-panel"><div class="ai-title">🤖 TRADE SONU KOÇ ANALİZİ</div><div class="ai-loading">Analiz ediliyor<span class="ai-dot">.</span><span class="ai-dot">.</span><span class="ai-dot">.</span></div></div>`;
+
+  const checked = ALL_ITEMS.filter(i => state.checks[i.id]).map(i => i.label);
+  const unchecked = ALL_ITEMS.filter(i => !state.checks[i.id]).map(i => i.label);
+  const resultMap = { tp:'TAKE PROFIT ✅', sl:'STOP LOSS ❌', be:'BREAK EVEN ➡️' };
+  const prompt = `Sen bir ICT/SMC trading koçusun. Trade analizi yap:
+
+TAMAMLANAN: ${checked.join(' | ')}
+EKSİK: ${unchecked.join(' | ') || 'Yok'}
+SONUÇ: ${resultMap[state.result]}
+PUAN: ${state.points || 'belirtilmedi'}
+NOT: ${state.note || 'yok'}
+
+Analiz et (Türkçe, net, koç gibi):
+1. ✅ Ne doğruydu? (max 2 madde)
+2. ❌ Kritik hata neydi? (max 2 madde)
+3. 💡 Bir sonraki trade için 1 somut tavsiye
+4. 📊 Genel skor: /10`;
+
+  const txt = await callAI(prompt);
+  state.aiFinal = txt;
+  state.saved = true;
+  saveState();
+
+  panel.innerHTML = `<div class="ai-panel"><div class="ai-title">🤖 TRADE SONU KOÇ ANALİZİ</div><div class="ai-text">${txt}</div></div>`;
+
+  // Save to history
+  const history = loadHistory();
+  history.unshift({
+    id: Date.now(),
+    date: state.meta.date,
+    time: state.meta.time,
+    pair: state.meta.pair,
+    session: state.meta.session,
+    result: state.result,
+    points: state.points,
+    note: state.note,
+    checks: { ...state.checks },
+    analysis: txt,
+  });
+  saveHistory(history);
+
+  btn.classList.add('saved');
+  btn.textContent = '✅ KAYDEDİLDİ';
+  document.getElementById('savedNote').style.display = 'block';
+  updateHistoryCount();
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────────
+function updateHistoryCount() {
+  const h = loadHistory();
+  document.getElementById('historyTab').textContent = `GEÇMİŞ (${h.length})`;
+}
+
+function renderHistory() {
+  const history = loadHistory();
+  const container = document.getElementById('historyContainer');
+  const emoji = { tp:'✅', sl:'❌', be:'➡️' };
+
+  if (history.length === 0) {
+    container.innerHTML = '<div class="empty">Henüz kayıtlı trade yok.</div>';
+    return;
+  }
+
+  const countChecked = h => Object.values(h.checks || {}).filter(Boolean).length;
+  const score = h => Math.round((countChecked(h) / TOTAL) * 100);
+
+  // Stats
+  const tp = history.filter(h => h.result === 'tp').length;
+  const sl = history.filter(h => h.result === 'sl').length;
+  const wr = Math.round((tp / history.length) * 100);
+  const avgScore = Math.round(history.reduce((a, h) => a + score(h), 0) / history.length);
+
+  let html = `<div class="meta-card">
+    <div class="card-title">📊 İSTATİSTİK</div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" style="color:#00E676">${wr}%</div><div class="stat-label">WIN RATE</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#00E676">${tp}</div><div class="stat-label">TAKE PROFIT</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#FF3D57">${sl}</div><div class="stat-label">STOP LOSS</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#F0B90B">${avgScore}%</div><div class="stat-label">ORT. CHECKLIST</div></div>
+    </div>
+  </div>`;
+
+  html += history.map((h, i) => `
+    <div class="history-item ${h.result || ''}">
+      <div class="history-head" onclick="toggleHistoryItem(${i})">
+        <div>
+          <div class="history-meta">${emoji[h.result] || '—'} ${h.pair || '—'} &nbsp;•&nbsp; ${h.date || '—'} ${h.time || ''} &nbsp;•&nbsp; ${h.session || '—'}</div>
+          <div class="history-sub">Checklist: ${score(h)}% &nbsp;|&nbsp; ${h.points ? h.points + ' puan' : ''} ${h.note ? '| ' + h.note : ''}</div>
+        </div>
+        <span style="color:var(--dim);font-size:14px" id="harrow_${i}">▼</span>
+      </div>
+      <div class="history-body" id="hbody_${i}" style="display:none">
+        <div class="history-analysis">${h.analysis || 'Analiz yok.'}</div>
+        <button onclick="deleteHistory(${h.id})" style="margin-top:12px;padding:5px 12px;border:1px solid var(--red);border-radius:5px;background:transparent;color:var(--red);font-family:var(--mono);font-size:11px;cursor:pointer;">🗑 Sil</button>
+      </div>
+    </div>`).join('');
+
+  container.innerHTML = html;
+}
+
+function toggleHistoryItem(i) {
+  const body = document.getElementById('hbody_' + i);
+  const arrow = document.getElementById('harrow_' + i);
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  arrow.textContent = open ? '▼' : '▲';
+}
+
+function deleteHistory(id) {
+  if (!confirm('Bu trade silinecek. Emin misin?')) return;
+  const h = loadHistory().filter(t => t.id !== id);
+  saveHistory(h);
+  updateHistoryCount();
+  renderHistory();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadState();
+if (!state.meta.date) {
+  state.meta.date = new Date().toLocaleDateString('tr-TR');
+  state.meta.time = new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+}
+renderAll();
+updateHistoryCount();
+</script>
+</body>
+</html>
